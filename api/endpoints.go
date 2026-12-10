@@ -105,15 +105,34 @@ func (c *Client) Event(ctx context.Context, id int64) (*EventDetail, error) {
 	return &d, nil
 }
 
-// Export writes every event matching q to w, as "csv" or "json"
+// Export writes every event matching q to w, as "csv", "json" or "sarif"
 // (POST /api/events_export). The server stops at 50,000 rows and says so in
 // the file itself.
 func (c *Client) Export(ctx context.Context, q EventQuery, format string, w io.Writer) (int64, error) {
-	if format != "csv" && format != "json" {
-		return 0, fmt.Errorf("export format must be csv or json, not %q", format)
+	if format != "csv" && format != "json" && format != "sarif" {
+		return 0, fmt.Errorf("export format must be csv, json or sarif, not %q", format)
 	}
+	return c.export(ctx, q, url.Values{"format": {format}}, w)
+}
+
+// ExportSARIF writes every event matching q to w as a SARIF 2.1.0 file, the
+// format code scanning tools read. sourceRoot is the absolute folder the
+// program ran from, such as /srv/app: file paths under it become relative to
+// it, so a code host can match them to the files of a repository. Empty keeps
+// the paths as they were reported.
+//
+// The sarif package prepares the file for GitHub code scanning and DefectDojo.
+func (c *Client) ExportSARIF(ctx context.Context, q EventQuery, sourceRoot string, w io.Writer) (int64, error) {
+	v := url.Values{"format": {"sarif"}}
+	if sourceRoot != "" {
+		v.Set("source_root", sourceRoot)
+	}
+	return c.export(ctx, q, v, w)
+}
+
+func (c *Client) export(ctx context.Context, q EventQuery, v url.Values, w io.Writer) (int64, error) {
 	q.Cursor = ""
-	resp, err := c.do(ctx, http.MethodPost, "/api/events_export", url.Values{"format": {format}}, q)
+	resp, err := c.do(ctx, http.MethodPost, "/api/events_export", v, q)
 	if err != nil {
 		return 0, err
 	}

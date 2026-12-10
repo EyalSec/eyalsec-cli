@@ -22,6 +22,7 @@ type fakeAPI struct {
 	t       *testing.T
 	queries []api.EventQuery
 	pages   map[string]string // events query: cursor -> body
+	exports []string          // events export: the raw query of each request
 }
 
 func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -50,8 +51,25 @@ func (f *fakeAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	case "/api/event/7":
 		io.WriteString(w, `{"trace":"line1\nline2 \u001b[2J","origin":"socket recv","runs":[{"run_uid":"r1","cmdline":"es-python app.py","count":2,"first_seen":"a","last_seen":"b"}]}`)
 	case "/api/events_export":
+		f.exports = append(f.exports, r.URL.RawQuery)
 		if r.URL.Query().Get("format") == "csv" {
 			io.WriteString(w, "id,sink\n1,open\nTRUNCATED at 50000 rows\n")
+			return
+		}
+		if r.URL.Query().Get("format") == "sarif" {
+			var q api.EventQuery
+			json.NewDecoder(r.Body).Decode(&q)
+			f.queries = append(f.queries, q)
+			name := "export-python.sarif"
+			if q.View == "" {
+				name = "export-two-products.sarif"
+			}
+			b, err := os.ReadFile(filepath.Join("..", "..", "sarif", "testdata", name))
+			if err != nil {
+				f.t.Error(err)
+			}
+			w.Header().Set("Content-Type", "application/sarif+json")
+			w.Write(b)
 			return
 		}
 		io.WriteString(w, `{"count":1,"events":[],"truncated": true}`)
@@ -325,6 +343,82 @@ func TestEventsExport(t *testing.T) {
 	r = cli("", nil, "events", "export", "--format", "json")
 	if r.code != 0 || !strings.Contains(r.stdout, `"truncated": true`) || !strings.Contains(r.stderr, "50,000") {
 		t.Fatalf("%+v", r)
+	}
+}
+
+func TestEventsExportSARIF(t *testing.T) {
+	f, cli := setup(t)
+	out := filepath.Join(t.TempDir(), "findings.sarif")
+	r := cli("", nil, "events", "export", "--format", "sarif", "--source-root", "/srv/app",
+		"--view", "python", "--machine", "web-01", "-O", out)
+	if r.code != 0 || !strings.Contains(r.stderr, "4 results from es-python") {
+		t.Fatalf("%+v", r)
+	}
+	if len(f.exports) != 1 || f.exports[0] != "format=sarif&source_root=%2Fsrv%2Fapp" {
+		t.Fatalf("export query = %q", f.exports)
+	}
+	if q := f.queries[len(f.queries)-1]; q.View != "python" || q.Machine != "web-01" {
+		t.Fatalf("filters = %+v", q)
+	}
+	b, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var log struct {
+		Version string
+		Runs    []struct {
+			Tool struct {
+				Driver struct {
+					Name           string
+					InformationURI string `json:"informationUri"`
+					Rules          []struct {
+						ID      string
+						HelpURI string `json:"helpUri"`
+					}
+				}
+			}
+			Results []struct {
+				RuleID              string
+				PartialFingerprints map[string]string
+				CodeFlows           []json.RawMessage
+			}
+		}
+	}
+	if err := json.Unmarshal(b, &log); err != nil {
+		t.Fatal(err)
+	}
+	if log.Version != "2.1.0" || len(log.Runs) != 1 {
+		t.Fatalf("%s", b)
+	}
+	d := log.Runs[0].Tool.Driver
+	// The fake API is on http://127.0.0.1, which has no user guide, so the
+	// links go to the public one.
+	if d.Name != "es-python" || d.InformationURI != "https://eyalsec.com" ||
+		d.Rules[0].HelpURI != "https://eyalsec.com/docs/python-command-injection" {
+		t.Errorf("driver = %+v", d)
+	}
+	res := log.Runs[0].Results
+	if len(res) != 4 || len(res[0].CodeFlows) != 1 || res[0].PartialFingerprints["eyalsecEventKey/v1"] == "" {
+		t.Errorf("results = %+v", res)
+	}
+	if _, err := os.Stat(out + ".partial"); !os.IsNotExist(err) {
+		t.Fatal("the .partial file must be renamed away")
+	}
+
+	// To standard output, every product: one run per product, and the
+	// server's row limit is announced.
+	r = cli("", nil, "events", "export", "--format", "sarif")
+	if r.code != 0 || !strings.Contains(r.stderr, "50,000") ||
+		!strings.Contains(r.stdout, `"name":"es-chromium"`) || !strings.Contains(r.stdout, `"name":"es-python"`) {
+		t.Fatalf("%+v", r)
+	}
+	if f.exports[len(f.exports)-1] != "format=sarif" {
+		t.Fatalf("export query = %q", f.exports)
+	}
+
+	// --source-root means nothing to a CSV or JSON file.
+	if r := cli("", nil, "events", "export", "--source-root", "/srv/app"); r.code != 2 {
+		t.Fatalf("want a usage error, got %+v", r)
 	}
 }
 

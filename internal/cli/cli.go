@@ -16,7 +16,7 @@ import (
 	"eyalsec.com/cli/api"
 )
 
-// version is set at build time with -ldflags "-X eyalsec.com/cli/internal/cli.version=v0.1.0".
+// version is set at build time with -ldflags "-X eyalsec.com/cli/internal/cli.version=v0.2.0".
 var version = ""
 
 // Version returns the CLI version: the build-time stamp, else the module
@@ -88,7 +88,7 @@ Commands:
   events list            List events, newest first
   events search TEXT     List events whose value contains TEXT
   events get ID          Show one event's full detail: trace, origin, runs
-  events export          Download every matching event as CSV or JSON
+  events export          Download every matching event as CSV, JSON or SARIF
   events stats           The dashboard summary: totals and top event types
   events count           Events counted toward your quota, per product
   events names           The distinct event names (sinks) you have

@@ -38,7 +38,8 @@ nfpms:
     description: |-
       Command-line client for the EyalSec API.
       Lists and searches your EyalSec security events, shows one event's full
-      detail, exports events as CSV or JSON, and lists your machines and runs.
+      detail, exports events as CSV, JSON or SARIF, and lists your machines and
+      runs.
     license: MIT
     section: utils
     priority: optional

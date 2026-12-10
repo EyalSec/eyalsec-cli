@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"eyalsec.com/cli/api"
+	"eyalsec.com/cli/sarif"
 )
 
 // ---------------------------------------------------------------- whoami
@@ -567,11 +568,12 @@ func (a *App) cmdEventsGet(ctx context.Context, args []string) error {
 func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 	var c common
 	var f eventFilters
-	var format, outFile string
-	fs := newFlagSet(a, "events export", "events export [--format csv|json] [-O FILE] [filters]")
+	var format, outFile, sourceRoot string
+	fs := newFlagSet(a, "events export", "events export [--format csv|json|sarif] [--source-root DIR] [-O FILE] [filters]")
 	c.register(fs)
 	f.register(fs)
-	fs.StringVar(&format, "format", "csv", "csv or json")
+	fs.StringVar(&format, "format", "csv", "csv, json, or sarif for code scanning tools (GitHub code scanning, DefectDojo)")
+	fs.StringVar(&sourceRoot, "source-root", "", "sarif: the absolute folder your program ran from, such as /srv/app; paths under it become relative to it")
 	fs.StringVar(&outFile, "O", "", "write to FILE instead of standard output")
 	pos, err := parseInterspersed(fs, args)
 	if err != nil {
@@ -580,8 +582,11 @@ func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 	if len(pos) > 0 {
 		return usagef("events export takes no arguments (got %q)", pos[0])
 	}
-	if format != "csv" && format != "json" {
-		return usagef("--format must be csv or json, not %q", format)
+	if format != "csv" && format != "json" && format != "sarif" {
+		return usagef("--format must be csv, json or sarif, not %q", format)
+	}
+	if sourceRoot != "" && format != "sarif" {
+		return usagef("--source-root goes with --format sarif")
 	}
 	q, err := f.query()
 	if err != nil {
@@ -590,6 +595,9 @@ func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 	cl, err := a.client(&c)
 	if err != nil {
 		return err
+	}
+	if format == "sarif" {
+		return a.exportSARIF(ctx, cl, q, sourceRoot, outFile)
 	}
 	var w io.Writer = a.Stdout
 	var file *os.File
@@ -622,6 +630,49 @@ func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 		fmt.Fprintln(a.Stderr, "The export stopped at the server's 50,000-row limit. Narrow --from/--to or the filters to get the rest.")
 	}
 	return nil
+}
+
+// exportSARIF downloads the export as SARIF and prepares it for code scanning
+// tools (see the sarif package) before writing it. The whole file is held in
+// memory, because the rules and the results are reshaped together.
+func (a *App) exportSARIF(ctx context.Context, cl *api.Client, q api.EventQuery, sourceRoot, outFile string) error {
+	var raw bytes.Buffer
+	if _, err := cl.ExportSARIF(ctx, q, sourceRoot, &raw); err != nil {
+		return err
+	}
+	out, info, err := sarif.ForCodeScanning(raw.Bytes(), sarif.Options{DocsBase: docsBase(cl.BaseURL)})
+	if err != nil {
+		return err
+	}
+	if outFile != "" && outFile != "-" {
+		if err := os.WriteFile(outFile+".partial", out, 0o600); err != nil {
+			os.Remove(outFile + ".partial")
+			return err
+		}
+		if err := os.Rename(outFile+".partial", outFile); err != nil {
+			return err
+		}
+		from := ""
+		if len(info.Tools) > 0 {
+			from = " from " + strings.Join(info.Tools, ", ")
+		}
+		fmt.Fprintf(a.Stderr, "Wrote %s (%d bytes): %s%s.\n", outFile, len(out), plural(info.Results, "result"), from)
+	} else if _, err := a.Stdout.Write(out); err != nil {
+		return err
+	}
+	if info.Truncated {
+		fmt.Fprintln(a.Stderr, "The export stopped at the server's 50,000-row limit. Narrow --from/--to or the filters to get the rest.")
+	}
+	return nil
+}
+
+// docsBase is where the guide pages a SARIF rule links to live: the user
+// guide is on eyalsec.com, and a local test address has none.
+func docsBase(apiBase string) string {
+	if strings.HasPrefix(apiBase, "https://") {
+		return apiBase
+	}
+	return sarif.DefaultDocsBase
 }
 
 // tailBuffer keeps the last max bytes written to it.

@@ -5,7 +5,7 @@
 %global debug_package %{nil}
 
 Name:           eyalsec-cli
-Version:        0.1.0
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Command-line client for the EyalSec API
 License:        MIT
@@ -24,7 +24,7 @@ Requires:       ca-certificates
 %description
 eyalsec-cli reads your EyalSec security events and machines from a terminal,
 a cron job or a CI step. It lists and searches events, shows one event's full
-detail, exports matching events as CSV or JSON, and lists machines and runs,
+detail, exports matching events as CSV, JSON or SARIF, and lists machines and runs,
 through the EyalSec API. A read-only API key is enough.
 
 %prep
@@ -50,5 +50,8 @@ install -Dpm 0755 eyalsec-cli %{buildroot}%{_bindir}/eyalsec-cli
 %{_bindir}/eyalsec-cli
 
 %changelog
+* Thu Dec 10 2026 Eyal Gabay <eyal@eyalsec.com> - 0.2.0-1
+- events export --format sarif: SARIF 2.1.0 for GitHub code scanning and DefectDojo
+
 * Thu Oct 15 2026 Eyal Gabay <eyal@eyalsec.com> - 0.1.0-1
 - First release

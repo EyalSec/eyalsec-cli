@@ -326,6 +326,37 @@ func TestExport(t *testing.T) {
 	}
 }
 
+func TestExportSARIF(t *testing.T) {
+	var queries []string
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/events_export" {
+			t.Errorf("path = %s", r.URL.Path)
+		}
+		queries = append(queries, r.URL.RawQuery)
+		var q EventQuery
+		json.NewDecoder(r.Body).Decode(&q)
+		if q.Cursor != "" || q.View != "python" {
+			t.Errorf("body = %+v", q)
+		}
+		io.WriteString(w, `{"version":"2.1.0","runs":[]}`)
+	})
+	var buf bytes.Buffer
+	q := EventQuery{View: "python", Cursor: "x"}
+	if _, err := c.ExportSARIF(context.Background(), q, "/srv/app", &buf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.ExportSARIF(context.Background(), q, "", &buf); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Export(context.Background(), q, "sarif", &buf); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"format=sarif&source_root=%2Fsrv%2Fapp", "format=sarif", "format=sarif"}
+	if strings.Join(queries, " ") != strings.Join(want, " ") {
+		t.Fatalf("queries = %q", queries)
+	}
+}
+
 func TestRunsQueryParams(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
