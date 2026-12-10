@@ -5,7 +5,7 @@
 %global debug_package %{nil}
 
 Name:           eyalsec-cli
-Version:        0.2.0
+Version:        0.2.1
 Release:        1%{?dist}
 Summary:        Command-line client for the EyalSec API
 License:        MIT
@@ -50,6 +50,9 @@ install -Dpm 0755 eyalsec-cli %{buildroot}%{_bindir}/eyalsec-cli
 %{_bindir}/eyalsec-cli
 
 %changelog
+* Thu Dec 10 2026 Eyal Gabay <eyal@eyalsec.com> - 0.2.1-1
+- events export --format sarif: a finding that names no file is located at its machine
+
 * Thu Dec 10 2026 Eyal Gabay <eyal@eyalsec.com> - 0.2.0-1
 - events export --format sarif: SARIF 2.1.0 for GitHub code scanning and DefectDojo
 

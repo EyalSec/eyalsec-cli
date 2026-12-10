@@ -36,7 +36,10 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "https://app.example.com/static/app.js"
+                  "uri": "app.example.com/static/app.js"
+                },
+                "properties": {
+                  "exported_uri": "https://app.example.com/static/app.js"
                 },
                 "region": {
                   "startColumn": 33,

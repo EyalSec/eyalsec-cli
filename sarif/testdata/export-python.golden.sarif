@@ -410,7 +410,10 @@
               ],
               "physicalLocation": {
                 "artifactLocation": {
-                  "uri": "eyalsec://machine/worker-02"
+                  "uri": "machine/worker-02"
+                },
+                "properties": {
+                  "exported_uri": "eyalsec://machine/worker-02"
                 }
               }
             }

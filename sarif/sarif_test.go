@@ -165,6 +165,52 @@ func TestPythonExport(t *testing.T) {
 	}
 }
 
+func TestEveryLocationIsInTheCheckout(t *testing.T) {
+	for _, c := range []struct {
+		uri, want string
+		rewritten bool
+	}{
+		{"eyalsec://machine/web-01", "machine/web-01", true},
+		{"eyalsec://machine/my%20box", "machine/my%20box", true},
+		{"https://app.example.com/static/app.js?v=3#top", "app.example.com/static/app.js", true},
+		{"chrome-extension://abcdefgh/content.js", "abcdefgh/content.js", true},
+		{"file:///srv/app/x.py", "file:///srv/app/x.py", false},
+		{"FILE:///srv/app/x.py", "FILE:///srv/app/x.py", false},
+		{"app/tools.py", "app/tools.py", false},
+		{"https://", "https://", false},
+	} {
+		got, ok := withoutScheme(c.uri)
+		if !ok {
+			got = c.uri
+		}
+		if got != c.want || ok != c.rewritten {
+			t.Errorf("withoutScheme(%q) = %q, %v; want %q, %v", c.uri, got, ok, c.want, c.rewritten)
+		}
+	}
+
+	// In a whole file: the result's location, with the exported URI kept.
+	out, _, err := ForCodeScanning(read(t, "export-python.sarif"), Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(out), `"artifactLocation":{"uri":"eyalsec://`) {
+		t.Error("a location still has the eyalsec scheme")
+	}
+	var found bool
+	for _, r := range decode(t, out)["runs"].([]any)[0].(map[string]any)["results"].([]any) {
+		pl := r.(map[string]any)["locations"].([]any)[0].(map[string]any)["physicalLocation"].(map[string]any)
+		if pl["artifactLocation"].(map[string]any)["uri"] == "machine/worker-02" {
+			found = true
+			if got := pl["properties"].(map[string]any)["exported_uri"]; got != "eyalsec://machine/worker-02" {
+				t.Errorf("properties.exported_uri = %v", got)
+			}
+		}
+	}
+	if !found {
+		t.Error("no result is located at machine/worker-02")
+	}
+}
+
 func TestCategory(t *testing.T) {
 	ids := func(name, category string) string {
 		t.Helper()

@@ -80,6 +80,19 @@ def schema_errors(schema: Dict[str, Any], doc: Any) -> List[str]:
     return out
 
 
+def artifact_uris(node: Any) -> Iterator[str]:
+    """Every artifactLocation.uri under node."""
+    if isinstance(node, dict):
+        uri = (node.get("artifactLocation") or {}).get("uri") if isinstance(node.get("artifactLocation"), dict) else None
+        if isinstance(uri, str):
+            yield uri
+        for child in node.values():
+            yield from artifact_uris(child)
+    elif isinstance(node, list):
+        for child in node:
+            yield from artifact_uris(child)
+
+
 def code_scanning_errors(doc: Any) -> Iterator[str]:
     """What a code scanning tool needs beyond the schema."""
     if not isinstance(doc, dict) or doc.get("version") != "2.1.0":
@@ -117,6 +130,10 @@ def code_scanning_errors(doc: Any) -> Iterator[str]:
                 uri = ((loc.get("physicalLocation") or {}).get("artifactLocation") or {}).get("uri")
                 if not uri:
                     yield rat + ": a location has no physicalLocation.artifactLocation.uri"
+            for uri in artifact_uris(res):
+                scheme = uri.split("://", 1)[0].lower() if "://" in uri else "file"
+                if scheme != "file":
+                    yield rat + ": the location %r is not a file; GitHub refuses an upload with such a location" % uri
             if not res.get("partialFingerprints"):
                 yield rat + ": no partialFingerprints"
             for fi, flow in enumerate(res.get("codeFlows") or []):

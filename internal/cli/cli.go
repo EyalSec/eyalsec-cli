@@ -16,7 +16,7 @@ import (
 	"eyalsec.com/cli/api"
 )
 
-// version is set at build time with -ldflags "-X eyalsec.com/cli/internal/cli.version=v0.2.0".
+// version is set at build time with -ldflags "-X eyalsec.com/cli/internal/cli.version=v0.2.1".
 var version = ""
 
 // Version returns the CLI version: the build-time stamp, else the module
