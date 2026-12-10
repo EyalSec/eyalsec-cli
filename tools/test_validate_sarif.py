@@ -45,7 +45,16 @@ def test_golden_file_is_valid_sarif(schema, path):
 
 @pytest.mark.parametrize("name", ["export-python.sarif", "export-empty.sarif", "export-two-products.sarif"])
 def test_input_fixture_is_valid_sarif(schema, name):
-    assert validate_sarif.validate(schema, os.path.join(TESTDATA, name)) == []
+    """The export as the API returns it: valid SARIF, before it is prepared for a code host."""
+    assert validate_sarif.schema_errors(schema, load(name)) == []
+
+
+def test_an_export_is_prepared_before_it_goes_to_a_code_host():
+    # As exported, an event that names no file is located at a URI of its own...
+    errors = "\n".join(validate_sarif.code_scanning_errors(load("export-python.sarif")))
+    assert "the location 'eyalsec://machine/worker-02' is not a file" in errors
+    # ...and the prepared file places every result in the checkout.
+    assert list(validate_sarif.code_scanning_errors(load("export-python.golden.sarif"))) == []
 
 
 def test_schema_violation_is_reported(schema):
@@ -68,7 +77,9 @@ def test_code_scanning_problems_are_reported():
     del res[2]["partialFingerprints"]
     res[3]["locations"] = []
     res[0]["codeFlows"][0]["threadFlows"][0]["locations"][0]["location"].pop("message")
+    res[1]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"] = "eyalsec://machine/web-01"
     errors = "\n".join(validate_sarif.code_scanning_errors(doc))
+    assert "the location 'eyalsec://machine/web-01' is not a file" in errors
     assert "ruleIndex 2 does not point at rule 'os system'" in errors
     assert "ruleId 'no such rule' is not one of the run's rules" in errors
     assert "no partialFingerprints" in errors

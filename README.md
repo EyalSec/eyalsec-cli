@@ -35,14 +35,14 @@ brew install eyalsec/tap/eyalsec-cli
 **Debian and Ubuntu**, from the [latest release](https://github.com/EyalSec/eyalsec-cli/releases/latest):
 
 ```bash
-curl -LO https://github.com/EyalSec/eyalsec-cli/releases/download/v0.2.0/eyalsec-cli_0.2.0_amd64.deb
-sudo apt install ./eyalsec-cli_0.2.0_amd64.deb
+curl -LO https://github.com/EyalSec/eyalsec-cli/releases/download/v0.2.1/eyalsec-cli_0.2.1_amd64.deb
+sudo apt install ./eyalsec-cli_0.2.1_amd64.deb
 ```
 
 **Fedora, RHEL, Rocky, Alma and openSUSE**:
 
 ```bash
-sudo dnf install https://github.com/EyalSec/eyalsec-cli/releases/download/v0.2.0/eyalsec-cli-0.2.0-1.x86_64.rpm
+sudo dnf install https://github.com/EyalSec/eyalsec-cli/releases/download/v0.2.1/eyalsec-cli-0.2.1-1.x86_64.rpm
 ```
 
 On arm64, use the `arm64` `.deb` or the `aarch64` `.rpm` from the same release.
@@ -61,7 +61,7 @@ Every release file is listed in `checksums.txt` and carries a signed [build prov
 
 ```bash
 sha256sum --ignore-missing -c checksums.txt
-gh attestation verify eyalsec-cli_0.2.0_linux_amd64.tar.gz --repo EyalSec/eyalsec-cli
+gh attestation verify eyalsec-cli_0.2.1_linux_amd64.tar.gz --repo EyalSec/eyalsec-cli
 ```
 
 ## Give it your key
@@ -172,6 +172,7 @@ Your repository's **Security** tab can list what es-python saw at run time next 
 - **One rule per operation**, such as `os system` or `sqlite execute`, tagged with its CWE (`external/cwe/cwe-78`) and linked to the guide for that class of finding.
 - **One analysis per name.** GitHub keeps one set of alerts per category. The file names its own (`eyalsec/python`); when two jobs upload for the same commit, give each its own with `--category`, for example `--category es-python/web-01`.
 - **The location is the line in your own code** that reached the operation. `--source-root` takes the folder your program runs from, such as `/srv/app`, and makes paths under it relative, so they match the files in your repository.
+- **Every finding is listed.** An event that names no file in your code is located at its machine, as `machine/web-01`.
 - **The call path is a code flow.** GitHub draws it under **Show paths**, from the outermost call to the line that performed the operation.
 - **A stable fingerprint per event.** Upload the same events again and the alerts are updated, not doubled.
 
@@ -195,8 +196,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install eyalsec-cli
         run: |
-          curl -fsSLO https://github.com/EyalSec/eyalsec-cli/releases/download/v0.2.0/eyalsec-cli_0.2.0_amd64.deb
-          sudo apt-get install -y ./eyalsec-cli_0.2.0_amd64.deb
+          curl -fsSLO https://github.com/EyalSec/eyalsec-cli/releases/download/v0.2.1/eyalsec-cli_0.2.1_amd64.deb
+          sudo apt-get install -y ./eyalsec-cli_0.2.1_amd64.deb
       - name: Export es-python findings as SARIF
         env:
           EYALSEC_API_KEY: ${{ secrets.EYALSEC_API_KEY }}

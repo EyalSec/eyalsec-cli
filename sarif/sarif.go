@@ -109,6 +109,7 @@ func ForCodeScanning(in []byte, o Options) ([]byte, Info, error) {
 			nameTool(part, docs)
 			linkRules(part, docs)
 			for _, res := range results(part) {
+				checkoutURIs(res)
 				addCodeFlow(res)
 				info.Results++
 			}
@@ -142,6 +143,61 @@ func ForCodeScanning(in []byte, o Options) ([]byte, Info, error) {
 		return nil, info, err
 	}
 	return buf.Bytes(), info, nil
+}
+
+// checkoutURIs rewrites every location that is not a file. A code host places
+// each result in the checkout, and GitHub refuses a whole upload when one
+// location has another scheme: the export's "eyalsec://machine/web-01" for an
+// event that names no file, or the script URL of a page event. Such a URI
+// becomes a relative one without the scheme ("machine/web-01",
+// "app.example.com/static/app.js"), which the host lists with no code view,
+// and the URI as exported is kept beside it in properties.exported_uri.
+func checkoutURIs(v any) {
+	switch t := v.(type) {
+	case obj:
+		if al, _ := t["artifactLocation"].(obj); al != nil {
+			if u, _ := al["uri"].(string); u != "" {
+				if rel, ok := withoutScheme(u); ok {
+					al["uri"] = rel
+					props, _ := t["properties"].(obj)
+					if props == nil {
+						props = obj{}
+						t["properties"] = props
+					}
+					props["exported_uri"] = u
+				}
+			}
+		}
+		for _, c := range t {
+			checkoutURIs(c)
+		}
+	case []any:
+		for _, c := range t {
+			checkoutURIs(c)
+		}
+	}
+}
+
+// withoutScheme turns "scheme://host/path?query" into "host/path" for every
+// scheme but file. ok is false for a file URI, a relative one, and one that
+// would leave nothing.
+func withoutScheme(u string) (rel string, ok bool) {
+	i := strings.Index(u, "://")
+	if i <= 0 || strings.EqualFold(u[:i], "file") {
+		return "", false
+	}
+	for _, r := range u[:i] {
+		letter := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z'
+		if !letter && !(r >= '0' && r <= '9') && r != '+' && r != '-' && r != '.' {
+			return "", false
+		}
+	}
+	rel = u[i+3:]
+	if j := strings.IndexAny(rel, "?#"); j >= 0 {
+		rel = rel[:j]
+	}
+	rel = strings.Trim(rel, "/")
+	return rel, rel != ""
 }
 
 func results(run obj) []obj {
