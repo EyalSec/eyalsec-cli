@@ -1,0 +1,603 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "automationDetails": {
+        "id": "eyalsec/python/"
+      },
+      "properties": {
+        "exported": 4,
+        "max_rows": 50000,
+        "source_root": "/srv/app",
+        "truncated": false
+      },
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "message": {
+                "text": "Call path to os system"
+              },
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "logicalLocations": [
+                          {
+                            "name": "dispatch_request"
+                          }
+                        ],
+                        "message": {
+                          "text": "Call 1 of 3 on the path: dispatch_request"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "file:///usr/lib/python3.13/site-packages/flask/app.py"
+                          },
+                          "region": {
+                            "startLine": 902
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "logicalLocations": [
+                          {
+                            "name": "diagnostics"
+                          }
+                        ],
+                        "message": {
+                          "text": "Call 2 of 3 on the path: diagnostics"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "app/views.py",
+                            "uriBaseId": "SRCROOT"
+                          },
+                          "region": {
+                            "startLine": 58
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "logicalLocations": [
+                          {
+                            "name": "ping"
+                          }
+                        ],
+                        "message": {
+                          "text": "Data from socket reached os system here, in ping"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "app/tools.py",
+                            "uriBaseId": "SRCROOT"
+                          },
+                          "region": {
+                            "startLine": 31
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "ping"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/tools.py",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Critical command injection: data from socket reached os system on web-01."
+          },
+          "occurrenceCount": 2,
+          "partialFingerprints": {
+            "eyalsecEventKey/v1": "3f2a9c0d5b7e41a6c8d2e0f19b4a7c55"
+          },
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python",
+            "count": 2,
+            "created_at": "2026-10-14T09:12:00Z",
+            "event_id": 90213,
+            "exploitability": "unproven",
+            "exploitability_reason": "Nothing on this path proves that every input is safe.",
+            "impact_tags": [
+              {
+                "label": "command injection",
+                "sev": "critical"
+              }
+            ],
+            "machine": "web-01",
+            "origin": "socket recv 203.0.113.7:51544",
+            "severity": "critical",
+            "sink": "os system",
+            "source": "socket",
+            "suppressed": false,
+            "trace": "/srv/app/app/tools.py:31 ping\n/srv/app/app/views.py:58 diagnostics\n/usr/lib/python3.13/site-packages/flask/app.py:902 dispatch_request",
+            "value": "ping -c1 example.com; id"
+          },
+          "ruleId": "os system",
+          "ruleIndex": 0,
+          "stacks": [
+            {
+              "frames": [
+                {
+                  "location": {
+                    "logicalLocations": [
+                      {
+                        "name": "ping"
+                      }
+                    ],
+                    "physicalLocation": {
+                      "artifactLocation": {
+                        "uri": "app/tools.py",
+                        "uriBaseId": "SRCROOT"
+                      },
+                      "region": {
+                        "startLine": 31
+                      }
+                    }
+                  }
+                },
+                {
+                  "location": {
+                    "logicalLocations": [
+                      {
+                        "name": "diagnostics"
+                      }
+                    ],
+                    "physicalLocation": {
+                      "artifactLocation": {
+                        "uri": "app/views.py",
+                        "uriBaseId": "SRCROOT"
+                      },
+                      "region": {
+                        "startLine": 58
+                      }
+                    }
+                  }
+                },
+                {
+                  "location": {
+                    "logicalLocations": [
+                      {
+                        "name": "dispatch_request"
+                      }
+                    ],
+                    "physicalLocation": {
+                      "artifactLocation": {
+                        "uri": "file:///usr/lib/python3.13/site-packages/flask/app.py"
+                      },
+                      "region": {
+                        "startLine": 902
+                      }
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Stack where the data was used"
+              }
+            }
+          ]
+        },
+        {
+          "codeFlows": [
+            {
+              "message": {
+                "text": "Call path to sqlite execute"
+              },
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "message": {
+                          "text": "Call 1 of 2 on the path"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "app/views.py",
+                            "uriBaseId": "SRCROOT"
+                          },
+                          "region": {
+                            "startLine": 22
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "logicalLocations": [
+                          {
+                            "name": "find_products"
+                          }
+                        ],
+                        "message": {
+                          "text": "Data from socket reached sqlite execute here, in find_products"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "app/db.py",
+                            "uriBaseId": "SRCROOT"
+                          },
+                          "region": {
+                            "startLine": 40
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "find_products"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/db.py",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "High SQL injection: data from socket reached sqlite execute on web-01."
+          },
+          "occurrenceCount": 5,
+          "partialFingerprints": {
+            "eyalsecEventKey/v1": "8c1d5e7a2b9f40c3a6e4d1b07f3c9a12"
+          },
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python",
+            "count": 5,
+            "created_at": "2026-10-13T17:40:00Z",
+            "event_id": 90210,
+            "exploitability": "unproven",
+            "exploitability_reason": "Nothing on this path proves that every input is safe.",
+            "impact_tags": [
+              {
+                "label": "sqli",
+                "sev": "high"
+              }
+            ],
+            "machine": "web-01",
+            "origin": "socket recv 203.0.113.7:51544",
+            "severity": "high",
+            "sink": "sqlite execute",
+            "source": "socket",
+            "suppressed": false,
+            "trace": "/srv/app/app/db.py:40 find_products\n/srv/app/app/views.py:22",
+            "value": "SELECT id FROM products WHERE name LIKE '%' OR 1=1 --"
+          },
+          "ruleId": "sqlite execute",
+          "ruleIndex": 1,
+          "stacks": [
+            {
+              "frames": [
+                {
+                  "location": {
+                    "logicalLocations": [
+                      {
+                        "name": "find_products"
+                      }
+                    ],
+                    "physicalLocation": {
+                      "artifactLocation": {
+                        "uri": "app/db.py",
+                        "uriBaseId": "SRCROOT"
+                      },
+                      "region": {
+                        "startLine": 40
+                      }
+                    }
+                  }
+                },
+                {
+                  "location": {
+                    "physicalLocation": {
+                      "artifactLocation": {
+                        "uri": "app/views.py",
+                        "uriBaseId": "SRCROOT"
+                      },
+                      "region": {
+                        "startLine": 22
+                      }
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Stack where the data was used"
+              }
+            }
+          ]
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "load_template"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "app/reports.py",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Medium path traversal: data from file reached open on web-01."
+          },
+          "occurrenceCount": 1,
+          "partialFingerprints": {
+            "eyalsecEventKey/v1": "b74e0a9d3c5f4182967a1e2d8c0b6f43"
+          },
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python",
+            "count": 1,
+            "created_at": "2026-10-12T08:03:00Z",
+            "event_id": 90198,
+            "exploitability": "unproven",
+            "exploitability_reason": "Nothing on this path proves that every input is safe.",
+            "impact_tags": [
+              {
+                "label": "path traversal",
+                "sev": "high"
+              }
+            ],
+            "machine": "web-01",
+            "page_or_context": "/srv/app/templates/../../etc/passwd",
+            "severity": "medium",
+            "sink": "open",
+            "source": "file",
+            "suppressed": false,
+            "trace": "/srv/app/app/reports.py:17 load_template",
+            "value": "../../etc/passwd"
+          },
+          "ruleId": "open",
+          "ruleIndex": 2
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "worker-02/subprocess shell",
+                  "name": "subprocess shell"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "eyalsec://machine/worker-02"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Low command injection: data from env reached subprocess shell on worker-02."
+          },
+          "occurrenceCount": 12,
+          "partialFingerprints": {
+            "eyalsecEventKey/v1": "0d9b2f6c8a1e4735b2c9f0e7a4d18c66"
+          },
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python",
+            "count": 12,
+            "created_at": "2026-10-11T21:30:00Z",
+            "event_id": 90155,
+            "exploitability": "unproven",
+            "exploitability_reason": "Nothing on this path proves that every input is safe.",
+            "impact_tags": [
+              {
+                "label": "command injection",
+                "sev": "critical"
+              }
+            ],
+            "machine": "worker-02",
+            "severity": "low",
+            "sink": "subprocess shell",
+            "source": "env",
+            "suppressed": false,
+            "value": "convert report.png report.pdf"
+          },
+          "ruleId": "subprocess shell",
+          "ruleIndex": 3
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullDescription": {
+            "text": "es-python is runtime application self-protection (RASP) and interactive application security testing (IAST) for Python, made by EyalSec. It runs your Django, Flask or FastAPI application, worker, script or test suite unchanged and reports or blocks SQL injection, command injection, insecure deserialization, path traversal and SSRF at the operation."
+          },
+          "fullName": "EyalSec es-python",
+          "informationUri": "https://eyalsec.com",
+          "name": "es-python",
+          "organization": "EyalSec",
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python"
+          },
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Untrusted data reached os system. This sink is open to command injection."
+              },
+              "help": {
+                "markdown": "Untrusted data reached os system. This sink is open to command injection. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used.\n\n[Impact tags in the EyalSec user guide](https://eyalsec.com/docs/events#impact-tags)",
+                "text": "Untrusted data reached os system. This sink is open to command injection. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used."
+              },
+              "helpUri": "https://eyalsec.com/docs/python-command-injection",
+              "id": "os system",
+              "name": "OsSystem",
+              "properties": {
+                "agents": [
+                  "es-python"
+                ],
+                "class": "Command injection",
+                "impact": "command injection",
+                "impact_severity": "critical",
+                "security-severity": "9.5",
+                "tags": [
+                  "security",
+                  "command injection",
+                  "external/cwe/cwe-78",
+                  "external/cwe/cwe-77"
+                ]
+              },
+              "shortDescription": {
+                "text": "Command injection at os system"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "Untrusted data reached sqlite execute. This sink is open to SQL injection."
+              },
+              "help": {
+                "markdown": "Untrusted data reached sqlite execute. This sink is open to SQL injection. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used.\n\n[Impact tags in the EyalSec user guide](https://eyalsec.com/docs/events#impact-tags)",
+                "text": "Untrusted data reached sqlite execute. This sink is open to SQL injection. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used."
+              },
+              "helpUri": "https://eyalsec.com/docs/python-sql-injection",
+              "id": "sqlite execute",
+              "name": "SqliteExecute",
+              "properties": {
+                "agents": [
+                  "es-python"
+                ],
+                "class": "SQL injection",
+                "impact": "sqli",
+                "impact_severity": "high",
+                "security-severity": "8.0",
+                "tags": [
+                  "security",
+                  "sqli",
+                  "external/cwe/cwe-89"
+                ]
+              },
+              "shortDescription": {
+                "text": "SQL injection at sqlite execute"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "fullDescription": {
+                "text": "Untrusted data reached open. This sink is open to path traversal."
+              },
+              "help": {
+                "markdown": "Untrusted data reached open. This sink is open to path traversal. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used.\n\n[Impact tags in the EyalSec user guide](https://eyalsec.com/docs/events#impact-tags)",
+                "text": "Untrusted data reached open. This sink is open to path traversal. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used."
+              },
+              "helpUri": "https://eyalsec.com/docs/python-path-traversal-ssrf",
+              "id": "open",
+              "name": "Open",
+              "properties": {
+                "agents": [
+                  "es-python"
+                ],
+                "class": "Path traversal",
+                "impact": "path traversal",
+                "impact_severity": "high",
+                "security-severity": "5.5",
+                "tags": [
+                  "security",
+                  "path traversal",
+                  "external/cwe/cwe-22"
+                ]
+              },
+              "shortDescription": {
+                "text": "Path traversal at open"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "note"
+              },
+              "fullDescription": {
+                "text": "Untrusted data reached subprocess shell. This sink is open to command injection."
+              },
+              "help": {
+                "markdown": "Untrusted data reached subprocess shell. This sink is open to command injection. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used.\n\n[Impact tags in the EyalSec user guide](https://eyalsec.com/docs/events#impact-tags)",
+                "text": "Untrusted data reached subprocess shell. This sink is open to command injection. Each result is one flow EyalSec saw while the program ran: where the data came from and where it was used."
+              },
+              "helpUri": "https://eyalsec.com/docs/python-command-injection",
+              "id": "subprocess shell",
+              "name": "SubprocessShell",
+              "properties": {
+                "agents": [
+                  "es-python"
+                ],
+                "class": "Command injection",
+                "impact": "command injection",
+                "impact_severity": "critical",
+                "security-severity": "3.0",
+                "tags": [
+                  "security",
+                  "command injection",
+                  "external/cwe/cwe-78",
+                  "external/cwe/cwe-77"
+                ]
+              },
+              "shortDescription": {
+                "text": "Command injection at subprocess shell"
+              }
+            }
+          ],
+          "shortDescription": {
+            "text": "Runtime application self-protection (RASP) and interactive application security testing (IAST) for Python, by EyalSec."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

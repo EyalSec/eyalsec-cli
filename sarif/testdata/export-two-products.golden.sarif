@@ -1,0 +1,322 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "automationDetails": {
+        "id": "eyalsec/browser/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "TRUNCATED: export capped at 50000 results; narrow the filters or the date range for the rest"
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "exported": 1,
+        "max_rows": 50000,
+        "truncated": true
+      },
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "fullyQualifiedName": "laptop-01/Element.innerHTML",
+                  "name": "Element.innerHTML"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "https://app.example.com/static/app.js"
+                },
+                "region": {
+                  "startColumn": 33,
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Critical XSS: data from location.hash reached Element.innerHTML on laptop-01."
+          },
+          "occurrenceCount": 3,
+          "partialFingerprints": {
+            "eyalsecEventKey/v1": "aa11bb22cc33dd44ee55ff6677889900"
+          },
+          "properties": {
+            "agent": "es-chromium",
+            "agent_kind": "browser",
+            "count": 3,
+            "event_id": 12345,
+            "exploitability": "unproven",
+            "exploitability_reason": "Nothing on this path proves that every input is safe.",
+            "machine": "laptop-01",
+            "severity": "critical",
+            "sink": "Element.innerHTML",
+            "source": "location.hash",
+            "suppressed": false
+          },
+          "ruleId": "Element.innerHTML",
+          "ruleIndex": 0
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullName": "EyalSec es-chromium",
+          "informationUri": "https://eyalsec.com",
+          "name": "es-chromium",
+          "organization": "EyalSec",
+          "properties": {
+            "agent": "es-chromium",
+            "agent_kind": "browser"
+          },
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://eyalsec.com/docs/events#impact-tags",
+              "id": "Element.innerHTML",
+              "name": "ElementInnerHTML",
+              "properties": {
+                "agents": [
+                  "es-chromium"
+                ],
+                "class": "XSS",
+                "impact": "xss",
+                "impact_severity": "critical",
+                "security-severity": "9.5",
+                "tags": [
+                  "security",
+                  "xss",
+                  "external/cwe/cwe-79"
+                ]
+              },
+              "shortDescription": {
+                "text": "XSS at Element.innerHTML"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "automationDetails": {
+        "id": "eyalsec/python/"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "TRUNCATED: export capped at 50000 results; narrow the filters or the date range for the rest"
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "exported": 1,
+        "max_rows": 50000,
+        "truncated": true
+      },
+      "results": [
+        {
+          "codeFlows": [
+            {
+              "message": {
+                "text": "Call path to pickle loads"
+              },
+              "threadFlows": [
+                {
+                  "locations": [
+                    {
+                      "location": {
+                        "logicalLocations": [
+                          {
+                            "name": "index"
+                          }
+                        ],
+                        "message": {
+                          "text": "Call 1 of 2 on the path: index"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "file:///srv/app/app/views.py"
+                          },
+                          "region": {
+                            "startLine": 9
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "location": {
+                        "logicalLocations": [
+                          {
+                            "name": "load_session"
+                          }
+                        ],
+                        "message": {
+                          "text": "Data from socket reached pickle loads here, in load_session"
+                        },
+                        "physicalLocation": {
+                          "artifactLocation": {
+                            "uri": "file:///srv/app/app/cache.py"
+                          },
+                          "region": {
+                            "startLine": 77
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "load_session"
+                }
+              ],
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "file:///srv/app/app/cache.py"
+                },
+                "region": {
+                  "startLine": 77
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Critical unsafe deserialization: data from socket reached pickle loads on web-01."
+          },
+          "occurrenceCount": 1,
+          "partialFingerprints": {
+            "eyalsecEventKey/v1": "1234567890abcdef1234567890abcdef"
+          },
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python",
+            "count": 1,
+            "event_id": 90300,
+            "exploitability": "unproven",
+            "exploitability_reason": "Nothing on this path proves that every input is safe.",
+            "machine": "web-01",
+            "severity": "critical",
+            "sink": "pickle loads",
+            "source": "socket",
+            "suppressed": false
+          },
+          "ruleId": "pickle loads",
+          "ruleIndex": 0,
+          "stacks": [
+            {
+              "frames": [
+                {
+                  "location": {
+                    "logicalLocations": [
+                      {
+                        "name": "load_session"
+                      }
+                    ],
+                    "physicalLocation": {
+                      "artifactLocation": {
+                        "uri": "file:///srv/app/app/cache.py"
+                      },
+                      "region": {
+                        "startLine": 77
+                      }
+                    }
+                  }
+                },
+                {
+                  "location": {
+                    "logicalLocations": [
+                      {
+                        "name": "index"
+                      }
+                    ],
+                    "physicalLocation": {
+                      "artifactLocation": {
+                        "uri": "file:///srv/app/app/views.py"
+                      },
+                      "region": {
+                        "startLine": 9
+                      }
+                    }
+                  }
+                }
+              ],
+              "message": {
+                "text": "Stack where the data was used"
+              }
+            }
+          ]
+        }
+      ],
+      "tool": {
+        "driver": {
+          "fullDescription": {
+            "text": "es-python is runtime application self-protection (RASP) and interactive application security testing (IAST) for Python, made by EyalSec. It runs your Django, Flask or FastAPI application, worker, script or test suite unchanged and reports or blocks SQL injection, command injection, insecure deserialization, path traversal and SSRF at the operation."
+          },
+          "fullName": "EyalSec es-python",
+          "informationUri": "https://eyalsec.com",
+          "name": "es-python",
+          "organization": "EyalSec",
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python"
+          },
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "helpUri": "https://eyalsec.com/docs/python-deserialization-code-injection",
+              "id": "pickle loads",
+              "name": "PickleLoads",
+              "properties": {
+                "agents": [
+                  "es-python"
+                ],
+                "class": "Unsafe deserialization",
+                "impact": "unsafe deserialization",
+                "impact_severity": "critical",
+                "security-severity": "9.5",
+                "tags": [
+                  "security",
+                  "unsafe deserialization",
+                  "external/cwe/cwe-502"
+                ]
+              },
+              "shortDescription": {
+                "text": "Unsafe deserialization at pickle loads"
+              }
+            }
+          ],
+          "shortDescription": {
+            "text": "Runtime application self-protection (RASP) and interactive application security testing (IAST) for Python, by EyalSec."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

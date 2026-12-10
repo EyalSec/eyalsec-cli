@@ -1,0 +1,36 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "automationDetails": {
+        "id": "eyalsec/python/"
+      },
+      "properties": {
+        "exported": 0,
+        "max_rows": 50000,
+        "truncated": false
+      },
+      "results": [],
+      "tool": {
+        "driver": {
+          "fullDescription": {
+            "text": "es-python is runtime application self-protection (RASP) and interactive application security testing (IAST) for Python, made by EyalSec. It runs your Django, Flask or FastAPI application, worker, script or test suite unchanged and reports or blocks SQL injection, command injection, insecure deserialization, path traversal and SSRF at the operation."
+          },
+          "fullName": "EyalSec es-python",
+          "informationUri": "https://eyalsec.com",
+          "name": "es-python",
+          "organization": "EyalSec",
+          "properties": {
+            "agent": "es-python",
+            "agent_kind": "python"
+          },
+          "rules": [],
+          "shortDescription": {
+            "text": "Runtime application self-protection (RASP) and interactive application security testing (IAST) for Python, by EyalSec."
+          }
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

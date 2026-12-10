@@ -2,3 +2,5 @@
 /eyalsec-cli
 /eyalsec-cli.exe
 *.partial
+__pycache__/
+.pytest_cache/

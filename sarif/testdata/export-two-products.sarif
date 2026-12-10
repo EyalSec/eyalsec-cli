@@ -1,0 +1,84 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "EyalSec",
+          "fullName": "EyalSec runtime security monitoring",
+          "informationUri": "https://eyalsec.com/",
+          "rules": [
+            {
+              "id": "Element.innerHTML",
+              "name": "ElementInnerHTML",
+              "shortDescription": {"text": "XSS at Element.innerHTML"},
+              "helpUri": "https://eyalsec.com/docs/events#impact-tags",
+              "defaultConfiguration": {"level": "error"},
+              "properties": {"tags": ["security", "xss", "external/cwe/cwe-79"], "class": "XSS", "impact": "xss", "impact_severity": "critical", "security-severity": "9.5", "agents": ["es-chromium"]}
+            },
+            {
+              "id": "pickle loads",
+              "name": "PickleLoads",
+              "shortDescription": {"text": "Unsafe deserialization at pickle loads"},
+              "helpUri": "https://eyalsec.com/docs/events#impact-tags",
+              "defaultConfiguration": {"level": "error"},
+              "properties": {"tags": ["security", "unsafe deserialization", "external/cwe/cwe-502"], "class": "Unsafe deserialization", "impact": "unsafe deserialization", "impact_severity": "critical", "security-severity": "9.5", "agents": ["es-python"]}
+            }
+          ]
+        }
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {"level": "warning", "message": {"text": "TRUNCATED: export capped at 50000 results; narrow the filters or the date range for the rest"}}
+          ]
+        }
+      ],
+      "automationDetails": {"id": "eyalsec/all/"},
+      "results": [
+        {
+          "ruleId": "Element.innerHTML",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {"text": "Critical XSS: data from location.hash reached Element.innerHTML on laptop-01."},
+          "locations": [
+            {
+              "physicalLocation": {"artifactLocation": {"uri": "https://app.example.com/static/app.js"}, "region": {"startLine": 21, "startColumn": 33}},
+              "logicalLocations": [{"name": "Element.innerHTML", "fullyQualifiedName": "laptop-01/Element.innerHTML"}]
+            }
+          ],
+          "partialFingerprints": {"eyalsecEventKey/v1": "aa11bb22cc33dd44ee55ff6677889900"},
+          "occurrenceCount": 3,
+          "properties": {"event_id": 12345, "agent": "es-chromium", "agent_kind": "browser", "severity": "critical", "machine": "laptop-01", "sink": "Element.innerHTML", "source": "location.hash", "count": 3, "suppressed": false, "exploitability": "unproven", "exploitability_reason": "Nothing on this path proves that every input is safe."}
+        },
+        {
+          "ruleId": "pickle loads",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {"text": "Critical unsafe deserialization: data from socket reached pickle loads on web-01."},
+          "locations": [
+            {
+              "physicalLocation": {"artifactLocation": {"uri": "file:///srv/app/app/cache.py"}, "region": {"startLine": 77}},
+              "logicalLocations": [{"name": "load_session"}]
+            }
+          ],
+          "stacks": [
+            {
+              "message": {"text": "Stack where the data was used"},
+              "frames": [
+                {"location": {"physicalLocation": {"artifactLocation": {"uri": "file:///srv/app/app/cache.py"}, "region": {"startLine": 77}}, "logicalLocations": [{"name": "load_session"}]}},
+                {"location": {"physicalLocation": {"artifactLocation": {"uri": "file:///srv/app/app/views.py"}, "region": {"startLine": 9}}, "logicalLocations": [{"name": "index"}]}}
+              ]
+            }
+          ],
+          "partialFingerprints": {"eyalsecEventKey/v1": "1234567890abcdef1234567890abcdef"},
+          "occurrenceCount": 1,
+          "properties": {"event_id": 90300, "agent": "es-python", "agent_kind": "python", "severity": "critical", "machine": "web-01", "sink": "pickle loads", "source": "socket", "count": 1, "suppressed": false, "exploitability": "unproven", "exploitability_reason": "Nothing on this path proves that every input is safe."}
+        }
+      ],
+      "properties": {"exported": 2, "truncated": true, "max_rows": 50000}
+    }
+  ]
+}

@@ -1,3 +1,10 @@
+eyalsec-cli (0.2.0-1) noble; urgency=medium
+
+  * events export --format sarif: SARIF 2.1.0 for GitHub code scanning and
+    DefectDojo, with --source-root for repository-relative paths.
+
+ -- Eyal Gabay <eyal@eyalsec.com>  Thu, 10 Dec 2026 09:00:00 +0000
+
 eyalsec-cli (0.1.0-1) noble; urgency=medium
 
   * First release.
