@@ -568,12 +568,13 @@ func (a *App) cmdEventsGet(ctx context.Context, args []string) error {
 func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 	var c common
 	var f eventFilters
-	var format, outFile, sourceRoot string
-	fs := newFlagSet(a, "events export", "events export [--format csv|json|sarif] [--source-root DIR] [-O FILE] [filters]")
+	var format, outFile, sourceRoot, category string
+	fs := newFlagSet(a, "events export", "events export [--format csv|json|sarif] [--source-root DIR] [--category NAME] [-O FILE] [filters]")
 	c.register(fs)
 	f.register(fs)
 	fs.StringVar(&format, "format", "csv", "csv, json, or sarif for code scanning tools (GitHub code scanning, DefectDojo)")
 	fs.StringVar(&sourceRoot, "source-root", "", "sarif: the absolute folder your program ran from, such as /srv/app; paths under it become relative to it")
+	fs.StringVar(&category, "category", "", "sarif: a name for this analysis, such as es-python/web-01; a code host keeps one set of alerts per name")
 	fs.StringVar(&outFile, "O", "", "write to FILE instead of standard output")
 	pos, err := parseInterspersed(fs, args)
 	if err != nil {
@@ -588,6 +589,9 @@ func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 	if sourceRoot != "" && format != "sarif" {
 		return usagef("--source-root goes with --format sarif")
 	}
+	if category != "" && format != "sarif" {
+		return usagef("--category goes with --format sarif")
+	}
 	q, err := f.query()
 	if err != nil {
 		return err
@@ -597,7 +601,7 @@ func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 		return err
 	}
 	if format == "sarif" {
-		return a.exportSARIF(ctx, cl, q, sourceRoot, outFile)
+		return a.exportSARIF(ctx, cl, q, sourceRoot, category, outFile)
 	}
 	var w io.Writer = a.Stdout
 	var file *os.File
@@ -635,12 +639,12 @@ func (a *App) cmdEventsExport(ctx context.Context, args []string) error {
 // exportSARIF downloads the export as SARIF and prepares it for code scanning
 // tools (see the sarif package) before writing it. The whole file is held in
 // memory, because the rules and the results are reshaped together.
-func (a *App) exportSARIF(ctx context.Context, cl *api.Client, q api.EventQuery, sourceRoot, outFile string) error {
+func (a *App) exportSARIF(ctx context.Context, cl *api.Client, q api.EventQuery, sourceRoot, category, outFile string) error {
 	var raw bytes.Buffer
 	if _, err := cl.ExportSARIF(ctx, q, sourceRoot, &raw); err != nil {
 		return err
 	}
-	out, info, err := sarif.ForCodeScanning(raw.Bytes(), sarif.Options{DocsBase: docsBase(cl.BaseURL)})
+	out, info, err := sarif.ForCodeScanning(raw.Bytes(), sarif.Options{DocsBase: docsBase(cl.BaseURL), Category: category})
 	if err != nil {
 		return err
 	}

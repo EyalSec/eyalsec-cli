@@ -165,6 +165,32 @@ func TestPythonExport(t *testing.T) {
 	}
 }
 
+func TestCategory(t *testing.T) {
+	ids := func(name, category string) string {
+		t.Helper()
+		out, _, err := ForCodeScanning(read(t, name), Options{Category: category})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, r := range decode(t, out)["runs"].([]any) {
+			got = append(got, r.(map[string]any)["automationDetails"].(map[string]any)["id"].(string))
+		}
+		return strings.Join(got, " ")
+	}
+	for _, c := range []struct{ file, category, want string }{
+		{"export-python.sarif", "", "eyalsec/python/"},
+		{"export-python.sarif", "es-python/ci-myrepo", "es-python/ci-myrepo/"},
+		{"export-python.sarif", "/nightly/", "nightly/"},
+		{"export-two-products.sarif", "nightly", "nightly/browser/ nightly/python/"},
+		{"export-empty.sarif", "nightly", "nightly/"},
+	} {
+		if got := ids(c.file, c.category); got != c.want {
+			t.Errorf("%s with category %q: ids = %q, want %q", c.file, c.category, got, c.want)
+		}
+	}
+}
+
 func TestTwoProductsBecomeTwoRuns(t *testing.T) {
 	out, info, err := ForCodeScanning(read(t, "export-two-products.sarif"), Options{DocsBase: "https://eyalsec.example/"})
 	if err != nil {

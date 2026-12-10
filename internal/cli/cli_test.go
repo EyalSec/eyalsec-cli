@@ -416,6 +416,17 @@ func TestEventsExportSARIF(t *testing.T) {
 		t.Fatalf("export query = %q", f.exports)
 	}
 
+	// --category names the analysis in the file.
+	named := filepath.Join(t.TempDir(), "named.sarif")
+	if r := cli("", nil, "events", "export", "--format", "sarif", "--view", "python", "--category", "es-python/web-01", "-O", named); r.code != 0 {
+		t.Fatalf("%+v", r)
+	}
+	if b, err := os.ReadFile(named); err != nil || !strings.Contains(string(b), `"automationDetails":{"id":"es-python/web-01/"}`) {
+		t.Fatalf("category missing from the file (%v)", err)
+	}
+	if r := cli("", nil, "events", "export", "--category", "x"); r.code != 2 {
+		t.Fatalf("--category without sarif: %+v", r)
+	}
 	// --source-root means nothing to a CSV or JSON file.
 	if r := cli("", nil, "events", "export", "--source-root", "/srv/app"); r.code != 2 {
 		t.Fatalf("want a usage error, got %+v", r)

@@ -39,6 +39,12 @@ type Options struct {
 	// DocsBase is the address the guide links start with. Empty means
 	// DefaultDocsBase.
 	DocsBase string
+	// Category names the analysis: it becomes each run's automationDetails.id
+	// ("<Category>/", or "<Category>/<product>/" when the file holds more than
+	// one product). A code host keeps one set of alerts per category, so two
+	// jobs that upload for the same commit each need their own. Empty keeps
+	// "eyalsec/<product>/".
+	Category string
 }
 
 // Info describes the file ForCodeScanning produced.
@@ -108,6 +114,20 @@ func ForCodeScanning(in []byte, o Options) ([]byte, Info, error) {
 			}
 			info.Tools = append(info.Tools, driverName(part))
 			out = append(out, part)
+		}
+	}
+	if cat := strings.Trim(o.Category, "/"); cat != "" {
+		for _, r := range out {
+			part := r.(obj)
+			id := cat + "/"
+			if len(out) > 1 {
+				kind := prop(part["tool"].(obj)["driver"].(obj), "agent_kind")
+				if kind == "" {
+					kind = "other"
+				}
+				id += kind + "/"
+			}
+			part["automationDetails"] = obj{"id": id}
 		}
 	}
 	log["runs"] = out

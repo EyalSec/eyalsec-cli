@@ -170,6 +170,7 @@ Your repository's **Security** tab can list what es-python saw at run time next 
 
 - **The tool is `es-python`.** GitHub groups the alerts under that name.
 - **One rule per operation**, such as `os system` or `sqlite execute`, tagged with its CWE (`external/cwe/cwe-78`) and linked to the guide for that class of finding.
+- **One analysis per name.** GitHub keeps one set of alerts per category. The file names its own (`eyalsec/python`); when two jobs upload for the same commit, give each its own with `--category`, for example `--category es-python/web-01`.
 - **The location is the line in your own code** that reached the operation. `--source-root` takes the folder your program runs from, such as `/srv/app`, and makes paths under it relative, so they match the files in your repository.
 - **The call path is a code flow.** GitHub draws it under **Show paths**, from the outermost call to the line that performed the operation.
 - **A stable fingerprint per event.** Upload the same events again and the alerts are updated, not doubled.
